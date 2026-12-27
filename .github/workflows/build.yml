@@ -26,7 +26,15 @@ jobs:
       - name: Unzip project
         run: unzip -q android-project.zip -d project
 
+      - name: Add permanent signing key (only if secrets exist)
+        env:
+          IMET_KS_B64: ${{ secrets.IMET_KS_B64 }}
+        run: |
+          if [ -n "$IMET_KS_B64" ]; then echo "$IMET_KS_B64" | base64 -d > project/app/release.keystore; echo "Using permanent key"; else echo "Using default key"; fi
+
       - name: Build release APK
+        env:
+          IMET_KS_PASS: ${{ secrets.IMET_KS_PASS }}
         run: |
           cd project
           set -o pipefail
